@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "forge/tracker/v1/task.proto";
+
+message TaskCreated {
+  string task_key = 1;
+  string project_id = 2;
+  string title = 3;
+  forge.tracker.v1.TaskType type = 4;
+  forge.tracker.v1.TaskPriority priority = 5;
+  string created_by_member_id = 6;
+}
+
+message TaskUpdated {
+  string task_key = 1;
+  string project_id = 2;
+  string title = 3;
+  repeated string changed_fields = 4;
+  string actor_member_id = 5;
+}
+
+message TaskStateChanged {
+  string task_key = 1;
+  string project_id = 2;
+  forge.tracker.v1.TaskState from_state = 3;
+  forge.tracker.v1.TaskState to_state = 4;
+  string actor_member_id = 5;
+}
+
+message TaskHandedOff {
+  string task_key = 1;
+  string project_id = 2;
+  string from_member_id = 3;
+  string to_member_id = 4;
+  string note = 5;
+}
+
+message TaskSubmittedForReview {
+  string task_key = 1;
+  string project_id = 2;
+  string submitted_by_member_id = 3;
+  string pull_request_url = 4;
+}
+
+message TaskCommented {
+  string task_key = 1;
+  string project_id = 2;
+  string comment_id = 3;
+  string author_member_id = 4;
+  forge.tracker.v1.CommentVisibility visibility = 5;
+  repeated string mentioned_member_ids = 6;
+}
+
+message TaskApproved {
+  string task_key = 1;
+  string project_id = 2;
+  string mentor_member_id = 3;
+  forge.tracker.v1.ApprovalDecision decision = 4;
+  string note = 5;
+}

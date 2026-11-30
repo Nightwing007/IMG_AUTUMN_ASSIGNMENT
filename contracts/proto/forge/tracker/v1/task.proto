@@ -1,0 +1,137 @@
+syntax = "proto3";
+
+package forge.tracker.v1;
+
+import "forge/tracker/v1/project.proto";
+import "google/protobuf/timestamp.proto";
+
+enum TaskState {
+  TASK_STATE_UNSPECIFIED = 0;
+  TASK_STATE_BACKLOG = 1;
+  TASK_STATE_TODO = 2;
+  TASK_STATE_IN_PROGRESS = 3;
+  TASK_STATE_IN_REVIEW = 4;
+  TASK_STATE_BLOCKED = 5;
+  TASK_STATE_DONE = 6;
+  TASK_STATE_CANCELLED = 7;
+}
+
+enum TaskPriority {
+  TASK_PRIORITY_UNSPECIFIED = 0;
+  TASK_PRIORITY_URGENT = 1;
+  TASK_PRIORITY_HIGH = 2;
+  TASK_PRIORITY_MEDIUM = 3;
+  TASK_PRIORITY_LOW = 4;
+}
+
+enum TaskType {
+  TASK_TYPE_UNSPECIFIED = 0;
+  TASK_TYPE_FEATURE = 1;
+  TASK_TYPE_BUG = 2;
+  TASK_TYPE_CHORE = 3;
+  TASK_TYPE_DOCS = 4;
+}
+
+enum CommentVisibility {
+  COMMENT_VISIBILITY_UNSPECIFIED = 0;
+  COMMENT_VISIBILITY_PUBLIC = 1;
+  COMMENT_VISIBILITY_INTERNAL = 2;
+}
+
+enum PullRequestState {
+  PULL_REQUEST_STATE_UNSPECIFIED = 0;
+  PULL_REQUEST_STATE_DRAFT = 1;
+  PULL_REQUEST_STATE_OPEN = 2;
+  PULL_REQUEST_STATE_MERGED = 3;
+  PULL_REQUEST_STATE_CLOSED = 4;
+}
+
+enum ApprovalDecision {
+  APPROVAL_DECISION_UNSPECIFIED = 0;
+  APPROVAL_DECISION_APPROVED = 1;
+  APPROVAL_DECISION_CHANGES_REQUESTED = 2;
+}
+
+message Subtask {
+  string id = 1;
+  string title = 2;
+  bool is_done = 3;
+  int32 position = 4;
+}
+
+message Task {
+  string id = 1;
+  // Human identifier such as CHK-142.
+  string key = 2;
+  string project_key = 3;
+  string title = 4;
+  string description_markdown = 5;
+  string acceptance_criteria_markdown = 6;
+  TaskState state = 7;
+  TaskPriority priority = 8;
+  TaskType type = 9;
+  repeated Label labels = 10;
+  MemberRef assignee = 11;
+  MemberRef reviewer = 12;
+  string milestone_id = 13;
+  string due_date = 14;
+  int32 estimate_points = 15;
+  repeated Subtask subtasks = 16;
+  repeated string blocking_task_keys = 17;
+  repeated string blocked_by_task_keys = 18;
+  bool needs_reassignment = 19;
+  MemberRef created_by = 20;
+  google.protobuf.Timestamp created_at = 21;
+  google.protobuf.Timestamp updated_at = 22;
+}
+
+message Comment {
+  string id = 1;
+  string task_key = 2;
+  MemberRef author = 3;
+  string body_markdown = 4;
+  CommentVisibility visibility = 5;
+  repeated string mentioned_member_ids = 6;
+  google.protobuf.Timestamp created_at = 7;
+  google.protobuf.Timestamp edited_at = 8;
+}
+
+message CheckRun {
+  string name = 1;
+  string conclusion = 2;
+  string details_url = 3;
+  google.protobuf.Timestamp completed_at = 4;
+}
+
+message AgentReview {
+  string summary_markdown = 1;
+  int32 notes_count = 2;
+  string review_url = 3;
+  string agent_run_id = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message PullRequestLink {
+  string id = 1;
+  string task_key = 2;
+  string repo_full_name = 3;
+  int32 pr_number = 4;
+  string url = 5;
+  string branch_name = 6;
+  string head_sha = 7;
+  PullRequestState state = 8;
+  repeated CheckRun check_runs = 9;
+  AgentReview agent_review = 10;
+  google.protobuf.Timestamp linked_at = 11;
+}
+
+message ActivityEntry {
+  string id = 1;
+  string task_key = 2;
+  MemberRef actor = 3;
+  string kind = 4;
+  // JSON object with kind-specific details.
+  string payload_json = 5;
+  string link_url = 6;
+  google.protobuf.Timestamp created_at = 7;
+}

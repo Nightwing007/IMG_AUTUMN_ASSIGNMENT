@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "forge/tracker/v1/project.proto";
+
+message ProjectCreated {
+  string project_id = 1;
+  string project_key = 2;
+  string name = 3;
+  string lead_member_id = 4;
+}
+
+message ProjectUpdated {
+  string project_id = 1;
+  string project_key = 2;
+  string name = 3;
+  string lead_member_id = 4;
+  forge.tracker.v1.ProjectStatus status = 5;
+}
+
+message ProjectMemberAdded {
+  string project_id = 1;
+  string project_key = 2;
+  string member_id = 3;
+  forge.tracker.v1.ProjectRole role = 4;
+}
+
+message ProjectMemberRemoved {
+  string project_id = 1;
+  string project_key = 2;
+  string member_id = 3;
+  forge.tracker.v1.ProjectRole role = 4;
+  // True when the member has no role left in the project.
+  bool no_roles_left = 5;
+}

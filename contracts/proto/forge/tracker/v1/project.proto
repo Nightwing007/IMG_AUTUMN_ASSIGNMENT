@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package forge.tracker.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum ProjectStatus {
+  PROJECT_STATUS_UNSPECIFIED = 0;
+  PROJECT_STATUS_ACTIVE = 1;
+  PROJECT_STATUS_ARCHIVED = 2;
+}
+
+enum ProjectRole {
+  PROJECT_ROLE_UNSPECIFIED = 0;
+  PROJECT_ROLE_MENTOR = 1;
+  PROJECT_ROLE_DEVELOPER = 2;
+}
+
+enum MilestoneStatus {
+  MILESTONE_STATUS_UNSPECIFIED = 0;
+  MILESTONE_STATUS_OPEN = 1;
+  MILESTONE_STATUS_CLOSED = 2;
+}
+
+// A member as Tracker knows them: the id plus what its member_cache holds.
+message MemberRef {
+  string member_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  string status = 4;
+}
+
+message Project {
+  string id = 1;
+  string key = 2;
+  string name = 3;
+  string description = 4;
+  string github_repo_full_name = 5;
+  MemberRef lead = 6;
+  ProjectStatus status = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ProjectMember {
+  MemberRef member = 1;
+  ProjectRole role = 2;
+  google.protobuf.Timestamp joined_at = 3;
+}
+
+message Milestone {
+  string id = 1;
+  string project_key = 2;
+  string name = 3;
+  string due_date = 4;
+  MilestoneStatus status = 5;
+}
+
+message Label {
+  string id = 1;
+  string project_key = 2;
+  string name = 3;
+  string color = 4;
+}

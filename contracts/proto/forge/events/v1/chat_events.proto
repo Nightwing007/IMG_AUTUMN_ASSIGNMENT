@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message ChatMessagePosted {
+  string message_id = 1;
+  string channel_id = 2;
+  string author_member_id = 3;
+  repeated string mentioned_member_ids = 4;
+  repeated string referenced_task_keys = 5;
+  google.protobuf.Timestamp created_at = 6;
+}

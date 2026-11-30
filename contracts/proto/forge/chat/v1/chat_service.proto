@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package forge.chat.v1;
+
+service ChatService {
+  rpc GetPresence(GetPresenceRequest) returns (GetPresenceResponse);
+  rpc EnsureTaskThread(EnsureTaskThreadRequest) returns (EnsureTaskThreadResponse);
+  rpc PostSystemMessage(PostSystemMessageRequest) returns (PostSystemMessageResponse);
+  // Stretch, for the Message to Task feature.
+  rpc CreateChannelFromMessage(CreateChannelFromMessageRequest) returns (CreateChannelFromMessageResponse);
+}
+
+message MemberPresence {
+  string member_id = 1;
+  bool is_online = 2;
+}
+
+message GetPresenceRequest {
+  repeated string member_ids = 1;
+}
+
+message GetPresenceResponse {
+  repeated MemberPresence presences = 1;
+}
+
+message EnsureTaskThreadRequest {
+  string task_key = 1;
+  string project_id = 2;
+}
+
+message EnsureTaskThreadResponse {
+  string channel_id = 1;
+}
+
+message PostSystemMessageRequest {
+  string channel_id = 1;
+  string body_markdown = 2;
+}
+
+message PostSystemMessageResponse {
+  string message_id = 1;
+}
+
+message CreateChannelFromMessageRequest {
+  string message_id = 1;
+  string title = 2;
+}
+
+message CreateChannelFromMessageResponse {
+  string channel_id = 1;
+}

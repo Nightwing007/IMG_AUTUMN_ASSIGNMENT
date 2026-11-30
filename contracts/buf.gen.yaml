@@ -1,0 +1,10 @@
+version: v2
+clean: false
+plugins:
+  - local: ["node", "node_modules/ts-proto/protoc-gen-ts_proto"]
+    out: src/generated
+    opt:
+      - outputServices=grpc-js
+      - esModuleInterop=true
+      - env=node
+      - importSuffix=.js

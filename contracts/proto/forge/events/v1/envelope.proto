@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message EventEnvelope {
+  string event_id = 1;
+  // Same value as the AMQP routing key, for example task.handed_off.
+  string event_type = 2;
+  google.protobuf.Timestamp occurred_at = 3;
+  string producer = 4;
+  string correlation_id = 5;
+  int32 schema_version = 6;
+  // Serialized payload message for this event_type.
+  bytes payload = 7;
+}

@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package forge.identity.v1;
+
+import "google/protobuf/timestamp.proto";
+
+enum MemberStatus {
+  MEMBER_STATUS_UNSPECIFIED = 0;
+  MEMBER_STATUS_ACTIVE = 1;
+  MEMBER_STATUS_DEACTIVATED = 2;
+  MEMBER_STATUS_GRADUATED = 3;
+}
+
+enum PlatformRole {
+  PLATFORM_ROLE_UNSPECIFIED = 0;
+  PLATFORM_ROLE_ADMIN = 1;
+}
+
+message Member {
+  string id = 1;
+  string display_name = 2;
+  string email = 3;
+  string avatar_url = 4;
+  string enrolment_number = 5;
+  bool is_bot = 6;
+  MemberStatus status = 7;
+  repeated PlatformRole platform_roles = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}

@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package forge.tracker.v1;
+
+import "forge/common/v1/common.proto";
+import "forge/tracker/v1/project.proto";
+
+service ProjectService {
+  rpc ListProjects(ListProjectsRequest) returns (ListProjectsResponse);
+  rpc GetProject(GetProjectRequest) returns (GetProjectResponse);
+  rpc CreateProject(CreateProjectRequest) returns (CreateProjectResponse);
+  rpc UpdateProject(UpdateProjectRequest) returns (UpdateProjectResponse);
+  rpc ListProjectMembers(ListProjectMembersRequest) returns (ListProjectMembersResponse);
+  rpc AddProjectMember(AddProjectMemberRequest) returns (AddProjectMemberResponse);
+  rpc RemoveProjectMember(RemoveProjectMemberRequest) returns (RemoveProjectMemberResponse);
+  rpc CreateMilestone(CreateMilestoneRequest) returns (CreateMilestoneResponse);
+  rpc ListMilestones(ListMilestonesRequest) returns (ListMilestonesResponse);
+  rpc CreateLabel(CreateLabelRequest) returns (CreateLabelResponse);
+  rpc ListLabels(ListLabelsRequest) returns (ListLabelsResponse);
+}
+
+message ListProjectsRequest {
+  forge.common.v1.PageRequest page = 1;
+}
+
+message ListProjectsResponse {
+  repeated Project projects = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message GetProjectRequest {
+  string project_key = 1;
+}
+
+message GetProjectResponse {
+  Project project = 1;
+  repeated ProjectMember members = 2;
+}
+
+message CreateProjectRequest {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+  string github_repo_full_name = 4;
+  string lead_member_id = 5;
+}
+
+message CreateProjectResponse {
+  Project project = 1;
+}
+
+message UpdateProjectRequest {
+  string project_key = 1;
+  string name = 2;
+  string description = 3;
+  string github_repo_full_name = 4;
+  string lead_member_id = 5;
+  ProjectStatus status = 6;
+}
+
+message UpdateProjectResponse {
+  Project project = 1;
+}
+
+message ListProjectMembersRequest {
+  string project_key = 1;
+}
+
+message ListProjectMembersResponse {
+  repeated ProjectMember members = 1;
+}
+
+message AddProjectMemberRequest {
+  string project_key = 1;
+  string member_id = 2;
+  ProjectRole role = 3;
+}
+
+message AddProjectMemberResponse {
+  ProjectMember member = 1;
+}
+
+message RemoveProjectMemberRequest {
+  string project_key = 1;
+  string member_id = 2;
+  ProjectRole role = 3;
+}
+
+message RemoveProjectMemberResponse {}
+
+message CreateMilestoneRequest {
+  string project_key = 1;
+  string name = 2;
+  string due_date = 3;
+}
+
+message CreateMilestoneResponse {
+  Milestone milestone = 1;
+}
+
+message ListMilestonesRequest {
+  string project_key = 1;
+}
+
+message ListMilestonesResponse {
+  repeated Milestone milestones = 1;
+}
+
+message CreateLabelRequest {
+  string project_key = 1;
+  string name = 2;
+  string color = 3;
+}
+
+message CreateLabelResponse {
+  Label label = 1;
+}
+
+message ListLabelsRequest {
+  string project_key = 1;
+}
+
+message ListLabelsResponse {
+  repeated Label labels = 1;
+}

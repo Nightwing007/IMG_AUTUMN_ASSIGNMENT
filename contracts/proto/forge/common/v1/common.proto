@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package forge.common.v1;
+
+message PageRequest {
+  int32 page_size = 1;
+  // Empty for the first page, otherwise the next_page_token of the previous response.
+  string page_token = 2;
+}
+
+message PageResponse {
+  // Empty when there are no more pages.
+  string next_page_token = 1;
+  int32 total_count = 2;
+}

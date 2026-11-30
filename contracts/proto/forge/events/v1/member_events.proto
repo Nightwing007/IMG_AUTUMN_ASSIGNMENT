@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "forge/identity/v1/member.proto";
+import "google/protobuf/timestamp.proto";
+
+message MemberCreated {
+  string member_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  forge.identity.v1.MemberStatus status = 4;
+  bool is_bot = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+message MemberUpdated {
+  string member_id = 1;
+  string display_name = 2;
+  string avatar_url = 3;
+  forge.identity.v1.MemberStatus status = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+message MemberDeactivated {
+  string member_id = 1;
+  // DEACTIVATED or GRADUATED.
+  forge.identity.v1.MemberStatus status = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}

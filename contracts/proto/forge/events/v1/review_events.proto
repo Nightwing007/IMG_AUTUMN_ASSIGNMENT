@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package forge.events.v1;
+
+import "google/protobuf/timestamp.proto";
+
+message PullRequestLinked {
+  string task_key = 1;
+  string project_id = 2;
+  string repo_full_name = 3;
+  int32 pr_number = 4;
+  string url = 5;
+}
+
+message ReviewCheckCompleted {
+  string task_key = 1;
+  string project_id = 2;
+  string check_name = 3;
+  string conclusion = 4;
+  string details_url = 5;
+  google.protobuf.Timestamp completed_at = 6;
+}
+
+message ReviewAgentCompleted {
+  string task_key = 1;
+  string project_id = 2;
+  string summary_markdown = 3;
+  int32 notes_count = 4;
+  string review_url = 5;
+  string agent_run_id = 6;
+}

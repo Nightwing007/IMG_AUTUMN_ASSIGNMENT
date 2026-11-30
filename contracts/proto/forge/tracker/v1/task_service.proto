@@ -1,0 +1,183 @@
+syntax = "proto3";
+
+package forge.tracker.v1;
+
+import "forge/common/v1/common.proto";
+import "forge/tracker/v1/task.proto";
+import "google/protobuf/timestamp.proto";
+
+service TaskService {
+  rpc ListTasks(ListTasksRequest) returns (ListTasksResponse);
+  rpc ListMyTasks(ListMyTasksRequest) returns (ListMyTasksResponse);
+  rpc GetTask(GetTaskRequest) returns (GetTaskResponse);
+  rpc CreateTask(CreateTaskRequest) returns (CreateTaskResponse);
+  rpc UpdateTask(UpdateTaskRequest) returns (UpdateTaskResponse);
+  rpc HandoffTask(HandoffTaskRequest) returns (HandoffTaskResponse);
+  rpc SubmitForReview(SubmitForReviewRequest) returns (SubmitForReviewResponse);
+  rpc ApproveTask(ApproveTaskRequest) returns (ApproveTaskResponse);
+  rpc AddComment(AddCommentRequest) returns (AddCommentResponse);
+  rpc ListComments(ListCommentsRequest) returns (ListCommentsResponse);
+  rpc GetTimeline(GetTimelineRequest) returns (GetTimelineResponse);
+  rpc SearchTasks(SearchTasksRequest) returns (SearchTasksResponse);
+  rpc GetReviewContext(GetReviewContextRequest) returns (GetReviewContextResponse);
+}
+
+message TaskFilter {
+  string project_key = 1;
+  repeated TaskState states = 2;
+  repeated TaskPriority priorities = 3;
+  string assignee_member_id = 4;
+  repeated string label_ids = 5;
+  // ISO date, tasks due on or before it.
+  string due_before = 6;
+}
+
+message ListTasksRequest {
+  TaskFilter filter = 1;
+  forge.common.v1.PageRequest page = 2;
+}
+
+message ListTasksResponse {
+  repeated Task tasks = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message ListMyTasksRequest {
+  TaskFilter filter = 1;
+  forge.common.v1.PageRequest page = 2;
+}
+
+message ListMyTasksResponse {
+  repeated Task tasks = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message GetTaskRequest {
+  string task_key = 1;
+}
+
+message GetTaskResponse {
+  Task task = 1;
+  repeated PullRequestLink pull_requests = 2;
+}
+
+message CreateTaskRequest {
+  string project_key = 1;
+  string title = 2;
+  string description_markdown = 3;
+  string acceptance_criteria_markdown = 4;
+  TaskType type = 5;
+  TaskPriority priority = 6;
+  repeated string label_ids = 7;
+  string reviewer_member_id = 8;
+  string milestone_id = 9;
+  string due_date = 10;
+  int32 estimate_points = 11;
+}
+
+message CreateTaskResponse {
+  Task task = 1;
+}
+
+message UpdateTaskRequest {
+  string task_key = 1;
+  string title = 2;
+  string description_markdown = 3;
+  string acceptance_criteria_markdown = 4;
+  TaskState state = 5;
+  TaskPriority priority = 6;
+  TaskType type = 7;
+  string reviewer_member_id = 8;
+  string milestone_id = 9;
+  string due_date = 10;
+  int32 estimate_points = 11;
+  // When true, label_ids replaces the task's labels, even if it is empty.
+  bool replace_labels = 12;
+  repeated string label_ids = 13;
+}
+
+message UpdateTaskResponse {
+  Task task = 1;
+}
+
+message HandoffTaskRequest {
+  string task_key = 1;
+  string to_member_id = 2;
+  string note = 3;
+}
+
+message HandoffTaskResponse {
+  Task task = 1;
+}
+
+message SubmitForReviewRequest {
+  string task_key = 1;
+}
+
+message SubmitForReviewResponse {
+  Task task = 1;
+}
+
+message ApproveTaskRequest {
+  string task_key = 1;
+  ApprovalDecision decision = 2;
+  string note = 3;
+}
+
+message ApproveTaskResponse {
+  Task task = 1;
+}
+
+message AddCommentRequest {
+  string task_key = 1;
+  string body_markdown = 2;
+  CommentVisibility visibility = 3;
+}
+
+message AddCommentResponse {
+  Comment comment = 1;
+}
+
+message ListCommentsRequest {
+  string task_key = 1;
+  forge.common.v1.PageRequest page = 2;
+}
+
+message ListCommentsResponse {
+  repeated Comment comments = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message GetTimelineRequest {
+  string task_key = 1;
+  forge.common.v1.PageRequest page = 2;
+}
+
+message GetTimelineResponse {
+  repeated ActivityEntry entries = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message SearchTasksRequest {
+  string query = 1;
+  string project_key = 2;
+  forge.common.v1.PageRequest page = 3;
+}
+
+message SearchTasksResponse {
+  repeated Task tasks = 1;
+  forge.common.v1.PageResponse page = 2;
+}
+
+message GetReviewContextRequest {
+  string task_key = 1;
+}
+
+message GetReviewContextResponse {
+  string task_key = 1;
+  string title = 2;
+  string description_markdown = 3;
+  string acceptance_criteria_markdown = 4;
+  PullRequestLink pull_request = 5;
+  google.protobuf.Timestamp generated_at = 6;
+}
