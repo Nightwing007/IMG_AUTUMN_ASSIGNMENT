@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{60293753-8DE4-43F0-80EE-374202BF98BF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Forge.Chat", "src\Forge.Chat\Forge.Chat.csproj", "{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{21091701-52AA-4B88-A88C-0E8766AD74D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Forge.Chat.Tests", "tests\Forge.Chat.Tests\Forge.Chat.Tests.csproj", "{4FF847CE-8B4A-468A-9668-1AA25037AEC7}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4FF847CE-8B4A-468A-9668-1AA25037AEC7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4FF847CE-8B4A-468A-9668-1AA25037AEC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4FF847CE-8B4A-468A-9668-1AA25037AEC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4FF847CE-8B4A-468A-9668-1AA25037AEC7}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{49516D2A-9CC3-42AD-ABFE-BC8AEEF22861} = {60293753-8DE4-43F0-80EE-374202BF98BF}
+		{4FF847CE-8B4A-468A-9668-1AA25037AEC7} = {21091701-52AA-4B88-A88C-0E8766AD74D6}
+	EndGlobalSection
+EndGlobal

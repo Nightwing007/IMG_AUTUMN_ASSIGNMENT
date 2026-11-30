@@ -1,0 +1,22 @@
+require "fileutils"
+
+# Paths stay relative because grpc_tools_ruby_protoc breaks on folders with spaces in their name
+PROTO_ROOT = "../../contracts/proto".freeze
+OUTPUT_DIRECTORY = "lib/generated".freeze
+
+namespace :protos do
+  desc "Generate Ruby code from the shared contracts"
+  task :generate do
+    FileUtils.mkdir_p(OUTPUT_DIRECTORY)
+
+    proto_files = %w[common identity events tracker].flat_map do |package_name|
+      Dir[File.join(PROTO_ROOT, "forge", package_name, "**", "*.proto")]
+    end
+
+    sh "bundle", "exec", "grpc_tools_ruby_protoc",
+       "-I", PROTO_ROOT,
+       "--ruby_out=#{OUTPUT_DIRECTORY}",
+       "--grpc_out=#{OUTPUT_DIRECTORY}",
+       *proto_files
+  end
+end

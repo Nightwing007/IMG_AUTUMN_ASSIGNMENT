@@ -1,0 +1,36 @@
+[project]
+name = "forge-tracker"
+version = "0.1.0"
+description = "Projects, tasks and review records for IMG Forge"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "aio-pika>=10.2.3",
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "githubkit>=0.17.1",
+    "grpcio>=1.86.0",
+    "grpcio-health-checking>=1.86.0",
+    "grpcio-tools>=1.86.0",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
+    "structlog>=26.1.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/forge_tracker"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["src"]
+testpaths = ["tests"]

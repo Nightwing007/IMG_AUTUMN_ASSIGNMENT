@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Forge.Chat</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
+    <PackageReference Include="Grpc.AspNetCore.HealthChecks" Version="2.85.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.34" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.34" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.11" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Protobuf Include="..\..\..\..\contracts\proto\forge\chat\v1\chat_service.proto" ProtoRoot="..\..\..\..\contracts\proto" GrpcServices="Server" Link="Protos\chat_service.proto" />
+    <Protobuf Include="..\..\..\..\contracts\proto\forge\identity\v1\member.proto" ProtoRoot="..\..\..\..\contracts\proto" GrpcServices="None" Link="Protos\member.proto" />
+    <Protobuf Include="..\..\..\..\contracts\proto\forge\tracker\v1\project.proto" ProtoRoot="..\..\..\..\contracts\proto" GrpcServices="None" Link="Protos\project.proto" />
+    <Protobuf Include="..\..\..\..\contracts\proto\forge\tracker\v1\task.proto" ProtoRoot="..\..\..\..\contracts\proto" GrpcServices="None" Link="Protos\task.proto" />
+    <Protobuf Include="..\..\..\..\contracts\proto\forge\events\v1\*.proto" ProtoRoot="..\..\..\..\contracts\proto" GrpcServices="None" Link="Protos\events\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

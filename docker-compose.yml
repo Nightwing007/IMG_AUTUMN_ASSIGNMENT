@@ -1,0 +1,129 @@
+name: img-forge
+
+x-postgres: &postgres
+  image: postgres:16
+  restart: unless-stopped
+
+services:
+  identity-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: identity
+      POSTGRES_PASSWORD: identity
+      POSTGRES_DB: identity
+    ports: ["5432:5432"]
+    volumes: ["identity-db-data:/var/lib/postgresql/data"]
+
+  tracker-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+      POSTGRES_DB: tracker
+    ports: ["5433:5432"]
+    volumes: ["tracker-db-data:/var/lib/postgresql/data"]
+
+  chat-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: chat
+      POSTGRES_DB: chat
+    ports: ["5434:5432"]
+    volumes: ["chat-db-data:/var/lib/postgresql/data"]
+
+  agents-db:
+    <<: *postgres
+    environment:
+      POSTGRES_USER: agents
+      POSTGRES_PASSWORD: agents
+      POSTGRES_DB: agents
+    ports: ["5435:5432"]
+    volumes: ["agents-db-data:/var/lib/postgresql/data"]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: forge
+      RABBITMQ_DEFAULT_PASS: forge
+    ports: ["5672:5672", "15672:15672"]
+
+  identity:
+    build:
+      context: .
+      dockerfile: services/identity/Dockerfile
+    environment:
+      GRPC_PORT: "50051"
+      DATABASE_URL: postgres://identity:identity@identity-db:5432/identity
+      RABBITMQ_URL: amqp://forge:forge@rabbitmq:5672
+    ports: ["50051:50051"]
+    depends_on: [identity-db, rabbitmq]
+
+  tracker:
+    build:
+      context: .
+      dockerfile: services/tracker/Dockerfile
+    environment:
+      GRPC_PORT: "50052"
+      DATABASE_URL: postgresql+asyncpg://tracker:tracker@tracker-db:5432/tracker
+      RABBITMQ_URL: amqp://forge:forge@rabbitmq:5672/
+      IDENTITY_GRPC_ADDRESS: identity:50051
+      CHAT_GRPC_ADDRESS: chat:50053
+    ports: ["50052:50052"]
+    depends_on: [tracker-db, rabbitmq]
+
+  chat:
+    build:
+      context: .
+      dockerfile: services/chat/Dockerfile
+    environment:
+      Chat__HttpPort: "5050"
+      Chat__GrpcPort: "50053"
+      Chat__DatabaseConnection: Host=chat-db;Port=5432;Database=chat;Username=chat;Password=chat
+      Chat__RabbitMqUrl: amqp://forge:forge@rabbitmq:5672
+      Chat__IdentityGrpcAddress: http://identity:50051
+    ports: ["5050:5050", "50053:50053"]
+    depends_on: [chat-db, rabbitmq]
+
+  agents:
+    build:
+      context: .
+      dockerfile: services/agents/Dockerfile
+    environment:
+      PORT: "3001"
+      DATABASE_URL: postgres://agents:agents@agents-db:5432/agents
+      RABBITMQ_URL: amqp://forge:forge@rabbitmq:5672
+      IDENTITY_GRPC_ADDRESS: identity:50051
+      TRACKER_GRPC_ADDRESS: tracker:50052
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports: ["3001:3001"]
+    depends_on: [agents-db, rabbitmq]
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      PORT: "8080"
+      WEB_ORIGIN: http://localhost:5173
+      IDENTITY_GRPC_ADDRESS: identity:50051
+      TRACKER_GRPC_ADDRESS: tracker:50052
+      CHAT_GRPC_ADDRESS: chat:50053
+      AGENTS_GRPC_ADDRESS: agents:50054
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+    ports: ["8080:8080"]
+    depends_on: [identity, tracker, chat, agents]
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports: ["5173:5173"]
+    depends_on: [gateway]
+
+volumes:
+  identity-db-data:
+  tracker-db-data:
+  chat-db-data:
+  agents-db-data:

@@ -1,0 +1,20 @@
+node_modules/
+.venv/
+bin/
+obj/
+dist/
+.env
+*.log
+
+# generated from contracts
+services/tracker/src/forge_tracker/generated/
+services/identity/lib/generated/
+services/gateway/src/generated/
+services/agents/src/generated/
+
+.vs/
+.idea/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
