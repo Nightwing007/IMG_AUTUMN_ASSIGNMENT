@@ -38,6 +38,7 @@ Each service uses the same internal layers: `api/` for transport handlers, `serv
 - [Contracts and events](docs/contracts.md)
 - [MCP server](docs/mcp.md)
 - [Review pipeline](docs/review-pipeline.md)
+- [Wireframes (Figma)](https://www.figma.com/design/NregtZnixVgtKTwmpMvH2x): board, task page, chat panel, review timeline
 
 ## How to run
 
