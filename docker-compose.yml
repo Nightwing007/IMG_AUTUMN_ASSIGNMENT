@@ -12,6 +12,11 @@ services:
       POSTGRES_PASSWORD: identity
       POSTGRES_DB: identity
     ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity -d identity"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes: ["identity-db-data:/var/lib/postgresql/data"]
 
   tracker-db:
@@ -21,6 +26,11 @@ services:
       POSTGRES_PASSWORD: tracker
       POSTGRES_DB: tracker
     ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d tracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes: ["tracker-db-data:/var/lib/postgresql/data"]
 
   chat-db:
@@ -30,6 +40,11 @@ services:
       POSTGRES_PASSWORD: chat
       POSTGRES_DB: chat
     ports: ["5434:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes: ["chat-db-data:/var/lib/postgresql/data"]
 
   agents-db:
@@ -39,6 +54,11 @@ services:
       POSTGRES_PASSWORD: agents
       POSTGRES_DB: agents
     ports: ["5435:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agents -d agents"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     volumes: ["agents-db-data:/var/lib/postgresql/data"]
 
   rabbitmq:
@@ -48,6 +68,11 @@ services:
       RABBITMQ_DEFAULT_USER: forge
       RABBITMQ_DEFAULT_PASS: forge
     ports: ["5672:5672", "15672:15672"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
   identity:
     build:
@@ -58,7 +83,11 @@ services:
       DATABASE_URL: postgres://identity:identity@identity-db:5432/identity
       RABBITMQ_URL: amqp://forge:forge@rabbitmq:5672
     ports: ["50051:50051"]
-    depends_on: [identity-db, rabbitmq]
+    depends_on:
+      identity-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   tracker:
     build:
@@ -71,7 +100,11 @@ services:
       IDENTITY_GRPC_ADDRESS: identity:50051
       CHAT_GRPC_ADDRESS: chat:50053
     ports: ["50052:50052"]
-    depends_on: [tracker-db, rabbitmq]
+    depends_on:
+      tracker-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   chat:
     build:
@@ -84,7 +117,11 @@ services:
       Chat__RabbitMqUrl: amqp://forge:forge@rabbitmq:5672
       Chat__IdentityGrpcAddress: http://identity:50051
     ports: ["5050:5050", "50053:50053"]
-    depends_on: [chat-db, rabbitmq]
+    depends_on:
+      chat-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   agents:
     build:
@@ -98,7 +135,11 @@ services:
       TRACKER_GRPC_ADDRESS: tracker:50052
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports: ["3001:3001"]
-    depends_on: [agents-db, rabbitmq]
+    depends_on:
+      agents-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
 
   gateway:
     build:
@@ -110,17 +151,26 @@ services:
       IDENTITY_GRPC_ADDRESS: identity:50051
       TRACKER_GRPC_ADDRESS: tracker:50052
       CHAT_GRPC_ADDRESS: chat:50053
-      AGENTS_GRPC_ADDRESS: agents:50054
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
     ports: ["8080:8080"]
-    depends_on: [identity, tracker, chat, agents]
+    depends_on:
+      identity:
+        condition: service_started
+      tracker:
+        condition: service_started
+      chat:
+        condition: service_started
+      agents:
+        condition: service_started
 
   web:
     build:
       context: .
       dockerfile: web/Dockerfile
     ports: ["5173:5173"]
-    depends_on: [gateway]
+    depends_on:
+      gateway:
+        condition: service_started
 
 volumes:
   identity-db-data:

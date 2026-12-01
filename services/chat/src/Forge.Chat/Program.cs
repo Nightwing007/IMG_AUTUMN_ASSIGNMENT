@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Forge.Chat;
 using Forge.Chat.Api;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
@@ -13,7 +14,7 @@ builder.WebHost.ConfigureKestrel(kestrel =>
 
 builder.Services.AddSignalR();
 builder.Services.AddGrpc();
-builder.Services.AddGrpcHealthChecks();
+builder.Services.AddGrpcHealthChecks().AddCheck("self", () => HealthCheckResult.Healthy());
 
 var app = builder.Build();
 
